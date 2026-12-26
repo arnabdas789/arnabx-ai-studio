@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>ArnabX AI & Data Studio</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+    body{background:#070b14;color:#f8fafc;padding:1.5rem;max-width:1150px;margin:auto}
+    header{margin-bottom:1.5rem;border-bottom:1px solid #1e293b;padding-bottom:1rem}
+    h1{color:#a78bfa;font-size:1.8rem} p{color:#94a3b8;font-size:0.9rem;margin-top:0.3rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:1.25rem}
+    .card{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:1.3rem}
+    h2{color:#38bdf8;font-size:1.1rem;margin-bottom:0.6rem}
+    textarea,button{width:100%;padding:0.7rem;margin-top:0.6rem;border-radius:8px;border:1px solid #374151;background:#070b14;color:#fff;font-size:0.9rem}
+    button{background:#7c3aed;border:none;font-weight:bold;cursor:pointer}
+    .stat{margin-top:0.8rem;padding:0.8rem;background:#070b14;border-radius:8px;font-size:0.9rem;line-height:1.5;color:#e2e8f0}
+    .bar-row{display:flex;align-items:center;gap:0.5rem;margin-top:0.4rem;font-size:0.8rem}
+    .bar{height:14px;background:linear-gradient(90deg,#38bdf8,#a78bfa);border-radius:4px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🤖 ArnabX AI & Data Studio</h1>
+    <p>4-in-1 Client-Side NLP Text Analyzer · LLM Token Counter · Keyword Extractor · CSV Visualizer</p>
+  </header>
+  <div class="grid">
+    <div class="card">
+      <h2>🧠 NLP Sentiment & Readability</h2>
+      <textarea id="nlpIn" rows="4">This new open-source developer toolkit is super fast, clean, and awesome to use!</textarea>
+      <button onclick="runNLP()">Analyze Text</button>
+      <div class="stat" id="nlpOut"></div>
+    </div>
+    <div class="card">
+      <h2>⚡ LLM Prompt Token Estimator</h2>
+      <textarea id="tokIn" rows="4">Explain microservices architecture in 3 bullet points.</textarea>
+      <button onclick="runTok()">Count Tokens</button>
+      <div class="stat" id="tokOut"></div>
+    </div>
+    <div class="card">
+      <h2>🔑 Keyword Density Extractor</h2>
+      <textarea id="kwIn" rows="4">Python and JavaScript power modern web apps. Python handles APIs while JavaScript powers interactive web UI.</textarea>
+      <button onclick="runKW()">Extract Keywords</button>
+      <div class="stat" id="kwOut"></div>
+    </div>
+    <div class="card">
+      <h2>📊 Instant CSV Chart Visualizer</h2>
+      <textarea id="csvIn" rows="4">JavaScript,92&#10;Python,88&#10;HTML/CSS,95&#10;DevOps,80</textarea>
+      <button onclick="runCSV()">Render Chart</button>
+      <div class="stat" id="csvOut"></div>
+    </div>
+  </div>
+  <script>
+    function runNLP(){
+      const t=nlpIn.value.toLowerCase(), words=t.match(/\b\w+\b/g)||[];
+      const pos=['good','great','awesome','fast','clean','best','love','amazing','super'].filter(w=>words.includes(w)).length;
+      const neg=['bad','slow','error','bug','fail','worst','hate','broken'].filter(w=>words.includes(w)).length;
+      const mood=pos>neg?'🟢 Positive':(neg>pos?'🔴 Negative':'🟡 Neutral');
+      nlpOut.innerHTML=`<b>Sentiment:</b> ${mood} (+${pos} / -${neg})<br><b>Words:</b> ${words.length} | <b>Est. Read:</b> ${Math.max(1,Math.ceil(words.length/200))} min`;
+    }
+    function runTok(){
+      const t=tokIn.value, chars=t.length, words=(t.trim().split(/\s+/).filter(Boolean)).length;
+      const estTokens=Math.ceil(chars/4);
+      tokOut.innerHTML=`<b>Est. LLM Tokens:</b> ~${estTokens} tokens<br><b>Words:</b> ${words} | <b>Characters:</b> ${chars}`;
+    }
+    function runKW(){
+      const stop=new Set(['and','the','is','in','to','of','a','for','on','with','while']);
+      const words=(kwIn.value.toLowerCase().match(/\b[a-z]{3,}\b/g)||[]).filter(w=>!stop.has(w));
+      const freq={}; words.forEach(w=>freq[w]=(freq[w]||0)+1);
+      const top=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,5);
+      kwOut.innerHTML=top.map(([k,v])=>`<b>${k}</b>: ${v}x`).join(' &nbsp;·&nbsp; ')||'No keywords';
+    }
+    function runCSV(){
+      const rows=csvIn.value.trim().split('\n').map(r=>r.split(',')).filter(r=>r.length>=2&&!isNaN(+r[1]));
+      const max=Math.max(...rows.map(r=>+r[1]),1);
+      csvOut.innerHTML=rows.map(([k,v])=>`<div class="bar-row"><span style="width:75px">${k}</span><div class="bar" style="width:${(+v/max)*140}px"></div><span>${v}</span></div>`).join('');
+    }
+    runNLP(); runTok(); runKW(); runCSV();
+  </script>
+</body>
+</html>
