@@ -1,9 +1,8 @@
 {
-  "name": "ArnabX AI & Data Studio",
-  "short_name": "AI & Data Studio",
-  "description": "Client-side NLP Sentiment Analyzer, LLM Token Counter & CSV Visualizer",
-  "start_url": "./",
+  "name": "Ai Studio",
+  "short_name": "Ai Studio",
+  "start_url": ".",
   "display": "standalone",
-  "background_color": "#050811",
+  "background_color": "#0f172a",
   "theme_color": "#38bdf8"
 }
